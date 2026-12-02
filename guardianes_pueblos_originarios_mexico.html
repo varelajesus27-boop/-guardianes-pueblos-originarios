@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Juego educativo interactivo sobre los pueblos originarios de México para estudiantes de secundaria.">
+<title>Guardianes de los Pueblos Originarios de México</title>
+<style>
+:root{--ink:#173b36;--green:#176b59;--teal:#287e9a;--gold:#f4bd50;--paper:#fffdf7;--line:#d9e5dd;--muted:#64756e;--red:#b94d43;--good:#218452}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e7f3e9,#f7f0dc);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e2a82e;outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding:18px}.hero{background:linear-gradient(120deg,#145b4e,#287e9a);color:white;border-radius:22px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:18px;box-shadow:0 10px 28px #174e3b25}
+.hero h1{font-size:clamp(1.6rem,4vw,2.6rem);line-height:1.08;margin:8px 0}.hero p{margin:0;opacity:.92}.hero .compass{font-size:clamp(3.5rem,10vw,6rem)}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.75rem;font-weight:800}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:15px;box-shadow:0 5px 16px #214e3910}
+h2{font-size:1.25rem;margin:0 0 10px}h3{margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:.9rem}
+.grid{display:grid;gap:12px}.three{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:repeat(2,1fr)}
+.character,.region,.answer{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;text-align:left;color:var(--ink);transition:.15s}
+.character{text-align:center}.character .emoji{font-size:2rem;display:block}.character.selected,.region.selected{border:2px solid var(--green);background:#edf7ef}
+.region strong{display:block}.region span{font-size:.85rem;color:var(--muted)}
+input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);margin-top:6px}
+.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:13px 18px;font-weight:800;width:100%;margin-top:14px}
+.secondary{background:white;color:var(--green);border:1px solid var(--green);border-radius:12px;padding:11px 15px;font-weight:700}
+.pill{display:inline-block;background:#edf5ef;border:1px solid var(--line);padding:5px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#f0f6f0;border-radius:12px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:.72rem;font-weight:800}.stat strong{font-size:1.35rem}
+.bar{height:9px;background:#e5eee7;border-radius:99px;overflow:hidden;margin-top:8px}.bar>div{height:100%;background:var(--green);width:0;transition:width .2s}
+.question{font-size:1.3rem;font-weight:800;line-height:1.35;margin:15px 0}.answer{width:100%;margin:6px 0;font-weight:600}.answer:hover{border-color:var(--green);background:#f1f8f2}.answer.correct{border:2px solid var(--good);background:#eaf7ef}.answer.wrong{border:2px solid var(--red);background:#fff0ee}.answer:disabled{cursor:default}
+.feedback{padding:12px;border-radius:12px;background:#f1f6f1;margin-top:12px;line-height:1.5}.mapgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.mapregion{border:1px solid var(--line);background:#f7faf5;border-radius:12px;padding:12px 6px;text-align:center;min-height:95px}.mapregion b{display:block;font-size:.9rem}.mapregion span{font-size:1.7rem;display:block}.mapregion.active{background:#e4f2e8;border:2px solid var(--green)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#f8faf6;font-size:.84rem}.badge.earned{border-color:#d5a333;background:#fff7df}
+.resultbig{font-size:3rem;font-weight:900;color:var(--green);text-align:center}.center{text-align:center}.footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+@media(max-width:650px){.wrap{padding:12px}.hero{padding:18px}.three{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.mapgrid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.card{padding:14px}}
+@media print{body{background:white}.hero,#setup,#game,.footer,#restart,#print{display:none!important}#results{display:block!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div><div class="eyebrow">Aventura de aprendizaje · Secundaria</div><h1>Guardianes de los Pueblos Originarios de México</h1><p>Explora, aprende y protege la diversidad cultural de México.</p></div>
+ <div class="compass" aria-hidden="true">🧭</div>
+</header>
+
+<section id="setup">
+ <div class="card">
+  <h2>🌟 Tu personaje</h2>
+  <p class="muted small">Elige quién te acompañará en esta aventura.</p>
+  <div class="grid three" id="characters">
+   <button class="character selected" data-char="Ixchel"><span class="emoji">🦋</span><b>Ixchel</b><br><small>Exploradora</small></button>
+   <button class="character" data-char="Tonatiuh"><span class="emoji">☀️</span><b>Tonatiuh</b><br><small>Investigador</small></button>
+   <button class="character" data-char="Yólotl"><span class="emoji">🦅</span><b>Yólotl</b><br><small>Guardián</small></button>
+  </div>
+  <label for="player"><b>Nombre del jugador</b></label><input id="player" maxlength="30" placeholder="Escribe tu nombre">
+ </div>
+ <div class="card">
+  <h2>🗺️ Mapa de exploración</h2>
+  <p class="muted small">Selecciona una región para conocer algunos pueblos originarios. Es una guía general: los pueblos tienen presencia en distintos estados y ciudades, y no están limitados a una sola región.</p>
+  <div class="mapgrid" id="map">
+   <button class="mapregion" data-region="Norte"><span>🏜️</span><b>Norte</b><small>Rarámuri · Yaqui · Mayo</small></button>
+   <button class="mapregion" data-region="Occidente"><span>🌋</span><b>Occidente</b><small>Wixárika · Purépecha</small></button>
+   <button class="mapregion" data-region="Centro"><span>🏙️</span><b>Centro</b><small>Nahua · Otomí · Mazahua</small></button>
+   <button class="mapregion" data-region="Sur"><span>🌿</span><b>Sur</b><small>Zapoteco · Mixteco · Triqui</small></button>
+   <button class="mapregion" data-region="Sureste"><span>🌴</span><b>Sureste</b><small>Maya · Tsotsil · Tseltal · Chol</small></button>
+  </div>
+  <div id="mapinfo" class="feedback small">Toca una región del mapa para descubrir más.</div>
+ </div>
+ <div class="card">
+  <h2>🎯 ¿Cómo se juega?</h2>
+  <ul class="small">
+   <li>Responde 10 preguntas individuales.</li><li>Tienes 15 segundos para cada pregunta.</li><li>Cada respuesta correcta vale 10 puntos.</li><li>Gana insignias por demostrar lo que sabes.</li><li>Al terminar verás tus resultados y una reflexión final.</li>
+  </ul>
+  <button class="primary" id="start">Comenzar aventura 🚀</button>
+ </div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="card">
+  <div class="stats">
+   <div class="stat"><span>PREGUNTA</span><strong id="count">1/10</strong></div>
+   <div class="stat"><span>PUNTOS</span><strong id="points">0</strong></div>
+   <div class="stat"><span>TIEMPO</span><strong id="time">15</strong></div>
+   <div class="stat"><span>PERSONAJE</span><strong id="playerchar">🦋</strong></div>
+  </div>
+  <div class="bar"><div id="progress"></div></div>
+ </div>
+ <div class="card">
+  <span class="pill" id="topic">Territorio</span>
+  <div class="question" id="question"></div>
+  <div id="answers"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button id="next" class="primary hidden">Siguiente pregunta →</button>
+ </div>
+ <div class="card"><h2>🏅 Mis insignias</h2><div id="earned" class="badges"><span class="muted small">¡Responde para conseguir insignias!</span></div></div>
+</section>
+
+<section id="results" class="hidden">
+ <div class="card center">
+  <div style="font-size:3rem">🏆</div><h2>¡Misión completada!</h2><p id="resultname" class="muted"></p>
+  <div id="total" class="resultbig">0/100</div><h3 id="message"></h3>
+ </div>
+ <div class="card"><h2>🏅 Tus insignias</h2><div id="allbadges" class="grid two"></div></div>
+ <div class="card"><h2>📊 Resultados por tema</h2><div id="bytopic"></div></div>
+ <div class="card">
+  <h2>💭 Reflexión final</h2><p>¿Por qué es importante respetar y proteger las lenguas y culturas de los pueblos originarios?</p>
+  <textarea id="reflection" rows="4" maxlength="500" placeholder="Escribe tu reflexión aquí..."></textarea>
+  <p class="muted small">Comparte tu reflexión con tu docente o grupo.</p>
+ </div>
+ <button class="primary" id="again">Volver a jugar ↻</button><button class="secondary" id="print" style="width:100%;margin-top:9px">Imprimir o guardar resultados</button>
+</section>
+<div class="footer">Recurso educativo con enfoque de interculturalidad crítica, inclusión y pensamiento histórico · NEM</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const questions=[
+{t:'Territorio',q:'¿En qué estado se encuentra la Sierra Tarahumara, territorio histórico del pueblo rarámuri?',a:['Chihuahua','Yucatán','Tabasco'],c:0,e:'La Sierra Tarahumara se localiza principalmente en Chihuahua. Las comunidades rarámuri también viven en otras localidades.'},
+{t:'Historia',q:'¿Qué cultivo fue fundamental para numerosas sociedades mesoamericanas desde tiempos antiguos?',a:['Trigo','Maíz','Centeno'],c:1,e:'El maíz fue central en la alimentación y la vida agrícola de numerosas sociedades mesoamericanas.'},
+{t:'Lenguas',q:'¿Cuál de estas opciones es una lengua originaria que se habla actualmente en México?',a:['Náhuatl','Latín clásico','Sánscrito'],c:0,e:'El náhuatl es una lengua originaria con distintas variantes y comunidades hablantes.'},
+{t:'Aportaciones',q:'¿Cómo se llama el sistema agrícola tradicional que puede combinar maíz, frijol y calabaza, entre otros cultivos?',a:['Milpa','Hacienda','Feudo'],c:0,e:'La milpa es un sistema agrícola diverso. Sus prácticas y cultivos varían entre comunidades y territorios.'},
+{t:'Territorio',q:'¿En qué estado tiene presencia histórica el pueblo wixárika?',a:['Jalisco','Campeche','Tamaulipas'],c:0,e:'El pueblo wixárika tiene presencia histórica en zonas de Jalisco, Nayarit, Durango y Zacatecas.'},
+{t:'Diversidad',q:'¿Cuál afirmación sobre los pueblos originarios es correcta?',a:['Todos tienen las mismas costumbres.','Son comunidades diversas y actuales.','Solo existieron antes de la llegada española.'],c:1,e:'Los pueblos originarios existen hoy; mantienen, transforman y recrean sus lenguas, culturas y formas de organización.'},
+{t:'Historia',q:'¿Qué ocurrió con muchas comunidades originarias durante la conquista y el periodo virreinal?',a:['No hubo cambios en sus vidas.','Vivieron transformaciones, conflictos y resistencias.','Todas abandonaron sus territorios.'],c:1,e:'La conquista y el virreinato provocaron cambios profundos, epidemias, despojos y también formas de resistencia y adaptación.'},
+{t:'Lenguas',q:'¿Por qué es importante preservar las lenguas originarias?',a:['Porque transmiten conocimientos, historias e identidades.','Porque todas deben hablarse igual.','Porque solo sirven para ceremonias antiguas.'],c:0,e:'Las lenguas transmiten conocimientos, memorias, identidades y distintas formas de comprender el mundo.'},
+{t:'Aportaciones',q:'¿Cuál es una aportación de los pueblos originarios que sigue presente en México?',a:['Conocimientos agrícolas y diversidad alimentaria.','La desaparición de los mercados.','El abandono de técnicas agrícolas.'],c:0,e:'Los conocimientos agrícolas y la diversidad alimentaria de los pueblos originarios siguen siendo relevantes.'},
+{t:'Derechos',q:'Si alguien es discriminado por hablar una lengua originaria, ¿qué actitud promueve una sociedad justa?',a:['Burlarse de su forma de hablar.','Pedirle que deje de hablarla.','Respetar su lengua y defender su derecho a usarla.'],c:2,e:'Todas las personas tienen derecho a conservar, usar y transmitir su lengua y cultura sin discriminación.'}
+];
+const badgeData=[
+['🗺️','Explorador de territorios','Reconociste territorios y pueblos.','Territorio'],
+['📜','Investigador de la historia','Comprendiste procesos históricos.','Historia'],
+['🗣️','Guardián de las lenguas','Valoraste la diversidad lingüística.','Lenguas'],
+['🌽','Protector de saberes','Reconociste conocimientos y aportaciones.','Aportaciones'],
+['🤝','Defensor de la diversidad','Reconociste la importancia de los derechos.','Derechos']
+];
+const mapData={
+Norte:'Los pueblos rarámuri, yaqui y mayo tienen historias y territorios propios. Sus comunidades también tienen presencia fuera de sus territorios históricos.',
+Occidente:'El pueblo wixárika tiene presencia en zonas de Jalisco, Nayarit, Durango y Zacatecas. El pueblo purépecha tiene una historia destacada en Michoacán.',
+Centro:'En el centro de México viven comunidades nahuas, otomíes y mazahuas, entre otras. Cada pueblo tiene experiencias, variantes lingüísticas y prácticas diversas.',
+Sur:'Oaxaca es hogar de pueblos como el zapoteco, mixteco y triqui. Sus comunidades cuentan con una gran diversidad lingüística y cultural.',
+Sureste:'En Chiapas, Campeche, Quintana Roo y Yucatán hay comunidades mayas y otros pueblos como tsotsiles, tseltales y choles.'
+};
+let character='Ixchel',index=0,score=0,seconds=15,timer=null,locked=false,earned=new Set(),responses=[];
+document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{character=b.dataset.char;document.querySelectorAll('[data-char]').forEach(x=>x.classList.toggle('selected',x===b));});
+document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x===b));$('mapinfo').textContent=mapData[b.dataset.region];});
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+function award(topic){let item=badgeData.find(x=>x[3]===topic);if(item)earned.add(item[1]);renderBadges();}
+function renderBadges(){$('earned').innerHTML=badgeData.filter(x=>earned.has(x[1])).map(x=>`<span class="badge earned">${x[0]} ${x[1]}</span>`).join('')||'<span class="muted small">¡Responde para conseguir insignias!</span>';}
+function startTimer(){stop();seconds=15;$('time').textContent=seconds;timer=setInterval(()=>{seconds--;$('time').textContent=seconds;if(seconds<=0)choose(-1);},1000);}
+function showQuestion(){
+ locked=false;let q=questions[index];$('count').textContent=`${index+1}/10`;$('points').textContent=score;$('topic').textContent=q.t;$('question').textContent=q.q;$('progress').style.width=((index)/10*100)+'%';
+ $('feedback').classList.add('hidden');$('next').classList.add('hidden');$('answers').innerHTML='';
+ q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>choose(i);$('answers').appendChild(b);});
+ startTimer();
+}
+function choose(choice){
+ if(locked)return;locked=true;stop();let q=questions[index],correct=choice===q.c;if(correct){score+=10;award(q.t);}responses.push({topic:q.t,correct});
+ [...$('answers').children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add('correct');if(i===choice&&!correct)b.classList.add('wrong');});
+ $('points').textContent=score;$('feedback').classList.remove('hidden');
+ $('feedback').innerHTML=`<b>${correct?'¡Correcto! +10 puntos 🎉':choice===-1?'Se terminó el tiempo.':'Vamos a aprender de esta respuesta.'}</b><br>${q.e}`;
+ $('next').textContent=index===9?'Ver mis resultados 🏆':'Siguiente pregunta →';$('next').classList.remove('hidden');
+}
+function finish(){
+ stop();$('game').classList.add('hidden');$('results').classList.remove('hidden');
+ $('resultname').textContent=($('player').value.trim()||'Guardián o guardiana')+' · '+character;
+ $('total').textContent=score+'/100';
+ $('message').textContent=score>=80?'¡Excelente misión! Eres un gran guardián de la diversidad.':score>=60?'¡Buen trabajo! Sigue explorando y aprendiendo.':'¡Cada misión enseña algo nuevo! Repasa y vuelve a intentarlo.';
+ $('allbadges').innerHTML=badgeData.map(x=>`<div class="badge ${earned.has(x[1])?'earned':''}">${x[0]} <b>${x[1]}</b><br><small>${earned.has(x[1])?'Insignia conseguida':'Por conseguir'}</small></div>`).join('');
+ const topics=['Territorio','Historia','Lenguas','Aportaciones','Diversidad','Derechos'];
+ $('bytopic').innerHTML=topics.map(t=>{let arr=responses.filter(x=>x.topic===t),n=arr.filter(x=>x.correct).length;return arr.length?`<p><b>${t}</b> — ${n}/${arr.length} correctas</p><div class="bar"><div style="width:${n/arr.length*100}%"></div></div>`:''}).join('');
+}
+$('start').onclick=()=>{$('setup').classList.add('hidden');$('game').classList.remove('hidden');index=0;score=0;earned.clear();responses=[];renderBadges();$('playerchar').textContent=character==='Ixchel'?'🦋':character==='Tonatiuh'?'☀️':'🦅';showQuestion();};
+$('next').onclick=()=>{index++;if(index===questions.length)finish();else showQuestion();};
+$('again').onclick=()=>{stop();$('results').classList.add('hidden');$('setup').classList.remove('hidden');$('reflection').value='';};
+$('print').onclick=()=>window.print();
+})();
+</script>
+</body>
+</html>
